@@ -1,0 +1,1005 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>稽核排程管理系統 · ISO 27001:2022</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.x/dist/tabler-icons.min.css">
+<style>
+:root{
+  --bg:#F5F4F1;--surf:#FFF;--surf2:#F8F7F4;
+  --bdr:#E5E3DC;--bdr2:#C8C5BC;
+  --txt:#1C1B18;--txt2:#5C5A55;--txt3:#9C9A95;
+  --acc:#2563EB;--acc-bg:#EFF6FF;--acc-bd:#BFDBFE;
+  --red:#DC2626;--red-bg:#FEF2F2;--red-bd:#FCA5A5;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:var(--bg)}
+body{font-family:'Plus Jakarta Sans',-apple-system,'PingFang TC',sans-serif;font-size:14px;color:var(--txt);-webkit-font-smoothing:antialiased}
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-thumb{background:var(--bdr2);border-radius:3px}
+
+/* ── Layout ── */
+#app{height:100%;display:flex;flex-direction:column}
+.top{height:50px;border-bottom:1px solid var(--bdr);display:flex;align-items:center;padding:0 16px;gap:8px;background:var(--surf);flex-shrink:0}
+.body{flex:1;display:flex;overflow:hidden}
+
+/* ── Buttons ── */
+.btn{cursor:pointer;border:1px solid var(--bdr2);background:var(--surf);border-radius:8px;padding:7px 14px;font-size:13px;font-weight:500;color:var(--txt);font-family:inherit;display:inline-flex;align-items:center;gap:5px;white-space:nowrap;transition:all .1s}
+.btn:hover{background:var(--surf2)}
+.btn:active{transform:scale(.98)}
+.btn-p{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn-p:hover{background:#1D4ED8}
+.btn-g{border-color:transparent}
+.btn-g:hover{background:var(--surf2);border-color:var(--bdr)}
+.btn-d{background:var(--red-bg);border-color:var(--red-bd);color:var(--red)}
+.btn-sm{padding:4px 10px;font-size:12px}
+.btn-xs{padding:2px 7px;font-size:11px}
+.btn i{font-size:14px;line-height:1}
+.btn-sm i,.btn-xs i{font-size:12px}
+button:disabled{opacity:.4;cursor:default;pointer-events:none}
+
+/* ── Inputs ── */
+.inp{width:100%;border:1px solid var(--bdr2);border-radius:8px;padding:8px 10px;font-size:13px;background:var(--surf);color:var(--txt);font-family:inherit;outline:none}
+.inp:focus{border-color:var(--acc);box-shadow:0 0 0 3px #2563EB1A}
+select.inp{cursor:pointer}
+
+/* ── Tags ── */
+.tag{display:inline-flex;align-items:center;border-radius:4px;padding:2px 6px;font-size:10px;font-family:'JetBrains Mono',monospace;font-weight:500;white-space:nowrap}
+
+/* ── Cards ── */
+.card{background:var(--surf);border:1px solid var(--bdr);border-radius:12px;padding:18px 20px;margin-bottom:10px;transition:border-color .1s,box-shadow .1s}
+.card:hover{border-color:var(--bdr2);box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.stat{background:var(--surf);border:1px solid var(--bdr);border-radius:8px;padding:16px}
+
+/* ── Shared ── */
+.lbl{display:block;font-size:12px;font-weight:600;color:var(--txt2);margin-bottom:5px}
+.frow{margin-bottom:14px}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+.faint{font-size:12px;color:var(--txt3)}
+.rm{background:none;border:none;cursor:pointer;padding:2px 5px;border-radius:4px;font-size:15px;color:var(--txt3);line-height:1;transition:all .1s}
+.rm:hover{color:var(--red);background:var(--red-bg)}
+.sh{padding:3px 2px;font-size:9px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--txt3);margin:6px 0 3px}
+.empty{text-align:center;padding:50px 0;color:var(--txt3)}
+.empty i{font-size:42px;display:block;margin-bottom:10px;opacity:.4}
+.empty h3{font-size:15px;font-weight:500;color:var(--txt2);margin-bottom:5px}
+
+/* ── Modal ── */
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.38);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;z-index:100}
+.modal{background:var(--surf);border:1px solid var(--bdr);border-radius:12px;padding:26px;width:580px;max-height:88vh;overflow-y:auto;position:relative;box-shadow:0 24px 64px rgba(0,0,0,.18)}
+.mcl{position:absolute;top:14px;right:14px;background:none;border:none;cursor:pointer;font-size:18px;color:var(--txt3);padding:4px 6px;border-radius:6px;line-height:1}
+.mcl:hover{color:var(--txt);background:var(--bg)}
+.ctrl-pill{font-family:'JetBrains Mono',monospace;font-size:10px;padding:2px 7px;border-radius:4px;cursor:pointer;border:1px solid;font-weight:600;display:inline-flex;align-items:center;gap:2px;margin:2px;transition:all .1s}
+
+/* ── Dashboard ── */
+.content{flex:1;overflow-y:auto;padding:24px 28px}
+
+/* ── Planning (3-year) ── */
+.plan-main{flex:1;display:flex;overflow:hidden}
+.lib{width:268px;border-right:1px solid var(--bdr);display:flex;flex-direction:column;background:var(--surf);flex-shrink:0}
+.lib-hd{padding:12px;border-bottom:1px solid var(--bdr);flex-shrink:0}
+.lib-bd{overflow-y:auto;flex:1;padding:8px}
+.col3{flex:1;display:flex;overflow:hidden}
+.ycol{flex:1;border-right:1px solid var(--bdr);display:flex;flex-direction:column;overflow:hidden;min-width:0}
+.ycol:last-child{border-right:none}
+.ycol-hd{padding:14px 12px;border-bottom:1px solid var(--bdr);flex-shrink:0;background:var(--surf)}
+.ycol-bd{overflow-y:auto;flex:1;padding:8px}
+.proc-lib{padding:9px 11px;border-radius:8px;border:1px solid var(--bdr);margin-bottom:5px;cursor:grab;background:var(--surf);user-select:none;transition:border-color .1s,box-shadow .1s}
+.proc-lib:hover{border-color:var(--bdr2);box-shadow:0 1px 4px rgba(0,0,0,.07)}
+.proc-lib:active{cursor:grabbing;opacity:.6}
+.proc-yr{border-radius:8px;border:1px solid var(--bdr);padding:9px 10px;margin-bottom:5px;background:var(--surf)}
+.proc-yr.preset{background:var(--surf2)}
+.proc-yr.custom{cursor:grab}
+.proc-yr.custom:active{cursor:grabbing;opacity:.6}
+.dz{padding:10px;border:2px dashed var(--bdr2);border-radius:8px;text-align:center;font-size:12px;color:var(--txt3);transition:all .12s;margin-top:4px}
+
+/* ── Year Plan ── */
+.yp{flex:1;display:flex;overflow:hidden}
+.yp-l{width:240px;border-right:1px solid var(--bdr);display:flex;flex-direction:column;background:var(--surf);flex-shrink:0}
+.yp-lu{flex:0 0 58%;display:flex;flex-direction:column;overflow:hidden;border-bottom:2px solid var(--bdr2)}
+.yp-ll{flex:0 0 42%;display:flex;flex-direction:column;overflow:hidden}
+.yp-lh{padding:8px 11px;border-bottom:1px solid var(--bdr);flex-shrink:0;background:var(--surf2)}
+.yp-lb{overflow-y:auto;flex:1;padding:6px 8px}
+.pi{padding:8px 10px;border-radius:8px;border:1px solid var(--bdr);margin-bottom:4px;cursor:grab;background:var(--surf);user-select:none;transition:border-color .1s}
+.pi:hover{border-color:var(--bdr2)}
+.pi:active{cursor:grabbing;opacity:.6}
+.ai{padding:7px 10px;border-radius:8px;border:1px solid var(--bdr);margin-bottom:4px;cursor:grab;background:var(--surf);display:flex;align-items:center;gap:8px;user-select:none;transition:border-color .1s}
+.ai:hover{border-color:var(--bdr2)}
+.ai:active{cursor:grabbing;opacity:.6}
+.yp-r{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.yp-rh{padding:12px 16px;border-bottom:1px solid var(--bdr);flex-shrink:0;display:flex;align-items:center;justify-content:space-between;background:var(--surf2)}
+
+/* ── Day Grid (horizontal) ── */
+.dgrid{flex:1;display:flex;overflow-x:auto;overflow-y:hidden;align-items:stretch}
+.dcol{width:264px;min-width:264px;border-right:1px solid var(--bdr);display:flex;flex-direction:column;flex-shrink:0}
+.dcol-hd{padding:10px 12px;border-bottom:1px solid var(--bdr);background:var(--surf2);flex-shrink:0}
+.dcol-bd{flex:1;overflow-y:auto;padding:6px;min-height:0}
+.dcol-ft{padding:6px;border-top:1px solid var(--bdr);flex-shrink:0}
+.dadd{min-width:72px;flex-shrink:0;display:flex;align-items:center;justify-content:center;padding:12px}
+
+/* ── Slot ── */
+.slot{border-radius:7px;margin-bottom:5px;padding:8px 9px;border:1px solid var(--bdr);border-left-width:3px;background:var(--surf);transition:border-color .1s,box-shadow .1s}
+.slot:hover{border-color:var(--bdr2);box-shadow:0 1px 4px rgba(0,0,0,.07)}
+.slot.opening{border-left-color:#10B981!important;background:#F0FDF4}
+.slot.closing{border-left-color:#6B7280!important;background:var(--surf2)}
+/* drag-over highlight applied via classList from JS */
+.slot.dov{border:2px solid var(--acc)!important;background:var(--acc-bg)}
+/* during auditor drag: disable all children pointer events */
+body.aud-drag .slot *{pointer-events:none!important}
+body.aud-drag .slot{pointer-events:auto}
+.stime{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--txt3);margin-bottom:3px}
+.sname{font-weight:600;font-size:12.5px;margin-bottom:4px;line-height:1.3}
+.av{width:20px;height:20px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:8px;font-weight:700;color:#fff;margin-right:-5px;border:1.5px solid var(--surf);vertical-align:middle;flex-shrink:0}
+
+/* ── Drop zone highlight via JS inline style ── */
+.ycol.dov{background:transparent} /* JS sets .style.background */
+.dcol.dov{background:transparent}
+
+@media print{
+  .top,.yp-l,.lib,.btn,.rm,.dz,.dadd,.dcol-ft{display:none!important}
+  html,body,#app,.body,.yp,.yp-r{overflow:visible!important;height:auto!important}
+  .dgrid{flex-wrap:wrap;overflow:visible!important}
+  .dcol{break-inside:avoid;margin-bottom:20px;width:100%!important;min-width:100%!important}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+<script type="text/babel">
+const {useState,useEffect,useRef,Fragment}=React;
+
+// ── Module-level drag payload (never triggers re-render) ─────────────────────
+let _drag=null;
+
+// ── ISO 27001:2022 Clauses ────────────────────────────────────────────────────
+const CL=[
+  {id:"4.1",s:"4"},{id:"4.2",s:"4"},{id:"4.3",s:"4"},{id:"4.4",s:"4"},
+  {id:"5.1",s:"5"},{id:"5.2",s:"5"},{id:"5.3",s:"5"},
+  {id:"6.1.1",s:"6"},{id:"6.1.2",s:"6"},{id:"6.1.3",s:"6"},{id:"6.2",s:"6"},{id:"6.3",s:"6"},
+  {id:"7.1",s:"7"},{id:"7.2",s:"7"},{id:"7.3",s:"7"},{id:"7.4",s:"7"},
+  {id:"7.5.1",s:"7"},{id:"7.5.2",s:"7"},{id:"7.5.3",s:"7"},
+  {id:"8.1",s:"8"},{id:"8.2",s:"8"},{id:"8.3",s:"8"},
+  {id:"9.1",s:"9"},{id:"9.2.1",s:"9"},{id:"9.2.2",s:"9"},{id:"9.3.1",s:"9"},{id:"9.3.2",s:"9"},{id:"9.3.3",s:"9"},
+  {id:"10.1",s:"10"},{id:"10.2",s:"10"},
+  {id:"A.5.1",s:"A5"},{id:"A.5.2",s:"A5"},{id:"A.5.3",s:"A5"},{id:"A.5.4",s:"A5"},{id:"A.5.5",s:"A5"},
+  {id:"A.5.6",s:"A5"},{id:"A.5.7",s:"A5"},{id:"A.5.8",s:"A5"},{id:"A.5.9",s:"A5"},{id:"A.5.10",s:"A5"},
+  {id:"A.5.11",s:"A5"},{id:"A.5.12",s:"A5"},{id:"A.5.13",s:"A5"},{id:"A.5.14",s:"A5"},{id:"A.5.15",s:"A5"},
+  {id:"A.5.16",s:"A5"},{id:"A.5.17",s:"A5"},{id:"A.5.18",s:"A5"},{id:"A.5.19",s:"A5"},{id:"A.5.20",s:"A5"},
+  {id:"A.5.21",s:"A5"},{id:"A.5.22",s:"A5"},{id:"A.5.23",s:"A5"},{id:"A.5.24",s:"A5"},{id:"A.5.25",s:"A5"},
+  {id:"A.5.26",s:"A5"},{id:"A.5.27",s:"A5"},{id:"A.5.28",s:"A5"},{id:"A.5.29",s:"A5"},{id:"A.5.30",s:"A5"},
+  {id:"A.5.31",s:"A5"},{id:"A.5.32",s:"A5"},{id:"A.5.33",s:"A5"},{id:"A.5.34",s:"A5"},{id:"A.5.35",s:"A5"},
+  {id:"A.5.36",s:"A5"},{id:"A.5.37",s:"A5"},
+  {id:"A.6.1",s:"A6"},{id:"A.6.2",s:"A6"},{id:"A.6.3",s:"A6"},{id:"A.6.4",s:"A6"},
+  {id:"A.6.5",s:"A6"},{id:"A.6.6",s:"A6"},{id:"A.6.7",s:"A6"},{id:"A.6.8",s:"A6"},
+  {id:"A.7.1",s:"A7"},{id:"A.7.2",s:"A7"},{id:"A.7.3",s:"A7"},{id:"A.7.4",s:"A7"},{id:"A.7.5",s:"A7"},
+  {id:"A.7.6",s:"A7"},{id:"A.7.7",s:"A7"},{id:"A.7.8",s:"A7"},{id:"A.7.9",s:"A7"},{id:"A.7.10",s:"A7"},
+  {id:"A.7.11",s:"A7"},{id:"A.7.12",s:"A7"},{id:"A.7.13",s:"A7"},{id:"A.7.14",s:"A7"},
+  {id:"A.8.1",s:"A8"},{id:"A.8.2",s:"A8"},{id:"A.8.3",s:"A8"},{id:"A.8.4",s:"A8"},{id:"A.8.5",s:"A8"},
+  {id:"A.8.6",s:"A8"},{id:"A.8.7",s:"A8"},{id:"A.8.8",s:"A8"},{id:"A.8.9",s:"A8"},{id:"A.8.10",s:"A8"},
+  {id:"A.8.11",s:"A8"},{id:"A.8.12",s:"A8"},{id:"A.8.13",s:"A8"},{id:"A.8.14",s:"A8"},{id:"A.8.15",s:"A8"},
+  {id:"A.8.16",s:"A8"},{id:"A.8.17",s:"A8"},{id:"A.8.18",s:"A8"},{id:"A.8.19",s:"A8"},{id:"A.8.20",s:"A8"},
+  {id:"A.8.21",s:"A8"},{id:"A.8.22",s:"A8"},{id:"A.8.23",s:"A8"},{id:"A.8.24",s:"A8"},{id:"A.8.25",s:"A8"},
+  {id:"A.8.26",s:"A8"},{id:"A.8.27",s:"A8"},{id:"A.8.28",s:"A8"},{id:"A.8.29",s:"A8"},{id:"A.8.30",s:"A8"},
+  {id:"A.8.31",s:"A8"},{id:"A.8.32",s:"A8"},{id:"A.8.33",s:"A8"},{id:"A.8.34",s:"A8"},
+];
+const CM=Object.fromEntries(CL.map(c=>[c.id,c]));
+const SC={4:"#2563EB",5:"#0D9488",6:"#7C3AED",7:"#D97706",8:"#EA580C",9:"#475569",10:"#16A34A",
+          A5:"#4F46E5",A6:"#059669",A7:"#B45309",A8:"#BE185D"};
+function cColor(id){const c=CM[id];return c?SC[c.s]||"#888":"#888";}
+
+// ── Presets ───────────────────────────────────────────────────────────────────
+const PRESETS=[
+  {id:"pre-mgmt",name:"管理系統運作",color:"#4F46E5",
+   ctrls:["4.1","4.2","4.3","4.4","5.1","5.2","5.3","6.2","7.1","7.2","7.4","8.1",
+          "9.1","9.2.1","9.2.2","9.3.1","9.3.2","9.3.3","10.1","10.2",
+          "A.5.1","A.5.2","A.5.3","A.5.4","A.5.5","A.5.6"]},
+  {id:"pre-train",name:"教育訓練與認知",color:"#059669",
+   ctrls:["7.3","A.6.1","A.6.2","A.6.3","A.6.4","A.6.5","A.6.6","A.6.7","A.6.8"]},
+  {id:"pre-docs",name:"文件化資訊管理",color:"#0D9488",
+   ctrls:["7.5.1","7.5.2","7.5.3"]},
+  {id:"pre-comply",name:"遵循性",color:"#D97706",
+   ctrls:["A.5.31","A.5.32","A.5.33","A.5.34","A.5.35","A.5.36"]},
+  {id:"pre-incident",name:"資訊安全事件事故管理",color:"#DC2626",
+   ctrls:["A.5.24","A.5.25","A.5.26","A.5.27","A.5.28","A.6.8"]},
+];
+const PM=Object.fromEntries(PRESETS.map(p=>[p.id,p]));
+const PCOLS=["#2563EB","#7C3AED","#EA580C","#BE185D","#475569","#0369A1","#6D28D9","#B45309"];
+const ACOLS=["#2563EB","#7C3AED","#059669","#D97706","#DC2626","#0D9488"];
+const YC=[{c:"#4F46E5",bg:"#EEF2FF",bd:"#C7D2FE",lbl:"第一年"},
+          {c:"#059669",bg:"#ECFDF5",bd:"#A7F3D0",lbl:"第二年"},
+          {c:"#D97706",bg:"#FFFBEB",bd:"#FDE68A",lbl:"第三年"}];
+
+const uid=()=>Math.random().toString(36).slice(2,9);
+const SKEY="audit-v7";
+function getPr(id,procs){return PM[id]||procs.find(p=>p.id===id)||{id,name:"未知",color:"#888",ctrls:[]};}
+function aC(i){return ACOLS[i%ACOLS.length];}
+function ini(n){return(n||"?").slice(0,2);}
+function addM(t,m){const[h,mm]=t.split(":").map(Number),tot=h*60+mm+m;
+  return String(Math.floor(tot/60)).padStart(2,"0")+":"+String(tot%60).padStart(2,"0");}
+function lastET(slots){const ns=slots.filter(s=>s.sp!=="closing");return ns.length?ns[ns.length-1].et:"09:30";}
+function insertBC(slots,ns){
+  const ci=slots.findIndex(s=>s.sp==="closing");
+  return ci>=0?[...slots.slice(0,ci),ns,...slots.slice(ci)]:[...slots,ns];
+}
+function mkOpen(aIds){return{id:uid(),st:"09:00",et:"09:30",unit:"開幕會議",prId:null,aIds:aIds||[],ctrls:[],sp:"opening"};}
+function mkClose(aIds,st){const s=st||"17:00";return{id:uid(),st:s,et:addM(s,30),unit:"閉幕會議",prId:null,aIds:aIds||[],ctrls:[],sp:"closing"};}
+
+// ── Demo data ─────────────────────────────────────────────────────────────────
+const DEMO=[
+  {id:"d1",name:"洛克馬有限公司",short:"洛克馬",industry:"資訊服務",
+   std:"ISO 27001:2022",sy:2025,
+   auds:[{id:"a1",name:"王大明",role:"lead"},{id:"a2",name:"李小華",role:"member"},{id:"a3",name:"陳志強",role:"member"}],
+   procs:[
+     {id:"p1",name:"存取管理",color:"#2563EB",ctrls:["A.5.15","A.5.16","A.5.17","A.5.18"]},
+     {id:"p2",name:"網路安全管理",color:"#7C3AED",ctrls:["A.8.20","A.8.21","A.8.22","A.8.23"]},
+     {id:"p3",name:"實體環境管理",color:"#EA580C",ctrls:["A.7.1","A.7.2","A.7.3","A.7.4","A.7.5"]},
+     {id:"p4",name:"軟體開發安全",color:"#BE185D",ctrls:["A.8.25","A.8.26","A.8.27","A.8.28"]},
+   ],
+   years:{
+     2025:{sched:["p1","p2"],plans:[{id:"pl1",name:"2025 年度認證稽核",days:[
+       {id:"dy1",date:"2025-04-14",lbl:"Day 1 · 管理層訪談",slots:[
+         {id:"s1",st:"09:00",et:"09:30",unit:"開幕會議",prId:null,aIds:["a1","a2","a3"],ctrls:[],sp:"opening"},
+         {id:"s2",st:"09:30",et:"12:00",unit:"管理系統運作",prId:"pre-mgmt",aIds:["a1"],ctrls:["4.1","5.1","5.2","9.1"],sp:null},
+         {id:"s3",st:"13:00",et:"15:30",unit:"存取管理稽核",prId:"p1",aIds:["a2"],ctrls:["A.5.15","A.5.16"],sp:null},
+       ]},
+       {id:"dy2",date:"2025-04-15",lbl:"Day 2 · 技術稽核",slots:[
+         {id:"s4",st:"09:00",et:"12:00",unit:"網路安全稽核",prId:"p2",aIds:["a3"],ctrls:["A.8.20","A.8.21"],sp:null},
+         {id:"s5",st:"13:00",et:"15:00",unit:"文件化資訊審查",prId:"pre-docs",aIds:["a2"],ctrls:["7.5.1","7.5.2"],sp:null},
+         {id:"s6",st:"15:00",et:"15:30",unit:"閉幕會議",prId:null,aIds:["a1","a2","a3"],ctrls:[],sp:"closing"},
+       ]},
+     ]}]},
+     2026:{sched:["p3"],plans:[]},
+     2027:{sched:["p4"],plans:[]},
+   }
+  },
+  {id:"d2",name:"大肚子有限公司",short:"大肚子",industry:"食品製造",
+   std:"ISO 27001:2022",sy:2026,
+   auds:[{id:"b1",name:"林美惠",role:"lead"},{id:"b2",name:"張志豪",role:"member"}],
+   procs:[],
+   years:{2026:{sched:[],plans:[]},2027:{sched:[],plans:[]},2028:{sched:[],plans:[]}}
+  },
+  {id:"d3",name:"哩賣剎株式會社台灣分公司",short:"哩賣剎",industry:"電子商務",
+   std:"ISO 27001:2022",sy:2026,
+   auds:[{id:"c1",name:"吳建志",role:"lead"},{id:"c2",name:"黃淑芬",role:"member"}],
+   procs:[],
+   years:{2026:{sched:[],plans:[]},2027:{sched:[],plans:[]},2028:{sched:[],plans:[]}}
+  },
+];
+function loadS(){try{const s=localStorage.getItem(SKEY);return s?JSON.parse(s):DEMO;}catch{return DEMO;}}
+function saveS(s){try{localStorage.setItem(SKEY,JSON.stringify(s));}catch{}}
+
+// ── Shared UI ─────────────────────────────────────────────────────────────────
+function CTag({id}){
+  const col=cColor(id);
+  return <span className="tag" style={{background:col+"18",border:`1px solid ${col}44`,color:col}}>{id}</span>;
+}
+function Av({aud,idx,sz=20}){
+  return <span className="av" style={{width:sz,height:sz,background:aC(idx),fontSize:sz*.38}} title={aud.name}>{ini(aud.name)}</span>;
+}
+
+// ── APP ───────────────────────────────────────────────────────────────────────
+function App(){
+  const [cases,setCases]=useState(()=>loadS());
+  const [view,setView]=useState("dash");
+  const [cid,setCid]=useState(null);
+  const [yr,setYr]=useState(null);
+  const [pid,setPid]=useState(null);
+  const [modal,setModal]=useState(null);
+  const [form,setForm]=useState({});
+  const [conf,setConf]=useState(null);
+  const impRef=useRef();
+
+  useEffect(()=>saveS(cases),[cases]);
+
+  const kase=cases.find(c=>c.id===cid);
+  const upd=fn=>setCases(p=>p.map(c=>c.id===cid?fn(c):c));
+  const yUpd=(y,fn)=>upd(c=>({...c,years:{...c.years,[y]:fn(c.years[y])}}));
+
+  // ── Case ops ────────────────────────────────────────────────────────────────
+  const addCase=d=>{
+    const sy=parseInt(d.sy)||2025;
+    const mems=(d.members||"").split(/[,，]/).map(s=>s.trim()).filter(Boolean).slice(0,2);
+    const lead=d.lead||"領隊";
+    setCases(p=>[...p,{id:uid(),name:d.name||"新案件",short:d.short||"?",industry:d.industry||"",
+      std:d.std||"ISO 27001:2022",sy,
+      auds:[{id:uid(),name:lead,role:"lead"},...mems.map(n=>({id:uid(),name:n,role:"member"}))],
+      procs:[],
+      years:{[sy]:{sched:[],plans:[]},[sy+1]:{sched:[],plans:[]},[sy+2]:{sched:[],plans:[]}}}]);
+  };
+  const delCase=id=>setCases(p=>p.filter(c=>c.id!==id));
+
+  // ── Process ops ─────────────────────────────────────────────────────────────
+  const addProc=d=>upd(c=>({...c,procs:[...c.procs,{id:uid(),name:d.name,color:d.color||PCOLS[c.procs.length%PCOLS.length],ctrls:d.ctrls||[]}]}));
+  const editProc=(id,d)=>upd(c=>({...c,procs:c.procs.map(p=>p.id===id?{...p,...d}:p)}));
+  const delProc=id=>upd(c=>({...c,procs:c.procs.filter(p=>p.id!==id),
+    years:Object.fromEntries(Object.entries(c.years).map(([y,yd])=>[y,{...yd,sched:yd.sched.filter(s=>s!==id)}]))}));
+  const addToYr=(y,id)=>yUpd(y,yd=>({...yd,sched:yd.sched.includes(id)?yd.sched:[...yd.sched,id]}));
+  const rmFromYr=(y,id)=>yUpd(y,yd=>({...yd,sched:yd.sched.filter(x=>x!==id)}));
+  const moveInYr=(y,id,dir)=>yUpd(y,yd=>{
+    const i=yd.sched.indexOf(id);if(i<0)return yd;
+    const a=[...yd.sched];
+    if(dir==="u"&&i>0)[a[i-1],a[i]]=[a[i],a[i-1]];
+    else if(dir==="d"&&i<a.length-1)[a[i+1],a[i]]=[a[i],a[i+1]];
+    return{...yd,sched:a};
+  });
+
+  // ── Plan ops ────────────────────────────────────────────────────────────────
+  const addPlan=(y,name)=>yUpd(y,yd=>({...yd,plans:[...yd.plans,{id:uid(),name,days:[]}]}));
+  const delPlan=(y,planId)=>yUpd(y,yd=>({...yd,plans:yd.plans.filter(p=>p.id!==planId)}));
+  const addDay=(y,planId,d)=>upd(c=>{
+    const yd=c.years[y];const plan=yd.plans.find(p=>p.id===planId);
+    const days=plan?.days||[];const allA=c.auds.map(a=>a.id);
+    let newDays;
+    if(days.length===0){
+      newDays=[{...d,id:uid(),slots:[mkOpen(allA),mkClose(allA,"17:00")]}];
+    } else {
+      const last=days[days.length-1];
+      const closing=last.slots.find(s=>s.sp==="closing");
+      const lastSlots=last.slots.filter(s=>s.sp!=="closing");
+      const newSlots=closing?[{...closing,id:uid()}]:[mkClose(allA,"17:00")];
+      newDays=[...days.slice(0,-1),{...last,slots:lastSlots},{...d,id:uid(),slots:newSlots}];
+    }
+    return{...c,years:{...c.years,[y]:{...yd,plans:yd.plans.map(p=>p.id!==planId?p:{...p,days:newDays})}}};
+  });
+  const delDay=(y,planId,dayId)=>upd(c=>{
+    const yd=c.years[y];const plan=yd.plans.find(p=>p.id===planId);
+    const allA=c.auds.map(a=>a.id);const days=plan.days;
+    const tgt=days.find(d=>d.id===dayId);const hadC=tgt?.slots.some(s=>s.sp==="closing");
+    let nds=days.filter(d=>d.id!==dayId);
+    if(hadC&&nds.length>0){
+      const last=nds[nds.length-1];
+      if(!last.slots.some(s=>s.sp==="closing"))
+        nds=[...nds.slice(0,-1),{...last,slots:[...last.slots,mkClose(allA,"17:00")]}];
+    }
+    return{...c,years:{...c.years,[y]:{...yd,plans:yd.plans.map(p=>p.id!==planId?p:{...p,days:nds})}}};
+  });
+  const addSlot=(y,planId,dayId,slot)=>yUpd(y,yd=>({...yd,plans:yd.plans.map(p=>p.id!==planId?p:{...p,
+    days:p.days.map(d=>d.id!==dayId?d:{...d,slots:insertBC(d.slots,{...slot,id:uid()})})})}));
+  const editSlot=(y,planId,dayId,slot)=>yUpd(y,yd=>({...yd,plans:yd.plans.map(p=>p.id!==planId?p:{...p,
+    days:p.days.map(d=>d.id!==dayId?d:{...d,slots:d.slots.map(s=>s.id===slot.id?slot:s)})})}));
+  const delSlot=(y,planId,dayId,sid)=>yUpd(y,yd=>({...yd,plans:yd.plans.map(p=>p.id!==planId?p:{...p,
+    days:p.days.map(d=>d.id!==dayId?d:{...d,slots:d.slots.filter(s=>s.id!==sid)})})}));
+  const addAudToSlot=(y,planId,dayId,sid,audId)=>yUpd(y,yd=>({...yd,plans:yd.plans.map(p=>p.id!==planId?p:{...p,
+    days:p.days.map(d=>d.id!==dayId?d:{...d,slots:d.slots.map(s=>s.id!==sid?s:{...s,
+      aIds:s.aIds.includes(audId)?s.aIds:[...s.aIds,audId]})})})}));
+
+  const years=kase?Object.keys(kase.years).map(Number).sort():[];
+  const yi=kase&&yr!==null?years.indexOf(yr):-1;
+  const yc=yi>=0?YC[yi]:YC[0];
+  const yd=kase&&yr!==null?kase.years[yr]:null;
+  const plans=yd?yd.plans:[];
+  const curPlan=pid?plans.find(p=>p.id===pid)||plans[0]:plans[0];
+  const yearProcs=yd?[...PRESETS,...(yd.sched||[]).map(id=>kase.procs.find(p=>p.id===id)).filter(Boolean)]:[];
+
+  const SF=k=>e=>setForm(p=>({...p,[k]:e.target.value}));
+  const closeM=()=>{setModal(null);setForm({});};
+  const exp=()=>{const b=new Blob([JSON.stringify(cases,null,2)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=`audit-${new Date().toISOString().slice(0,10)}.json`;a.click();};
+  const imp=e=>{const f=e.target.files?.[0];if(!f)return;const r=new FileReader();r.onload=ev=>{try{setCases(JSON.parse(ev.target.result));alert("匯入成功！");}catch{alert("格式錯誤");}};r.readAsText(f);e.target.value="";};
+
+  // ── DRAG HELPERS (zero React state during drag) ───────────────────────────
+  function onDS_proc(e,id){_drag={type:"proc",id};e.dataTransfer.setData("text/plain","x");e.dataTransfer.effectAllowed="copy";}
+  function onDS_planProc(e,id){_drag={type:"planProc",id};e.dataTransfer.setData("text/plain","x");e.dataTransfer.effectAllowed="copy";}
+  function onDS_aud(e,id){_drag={type:"aud",id};e.dataTransfer.setData("text/plain","x");e.dataTransfer.effectAllowed="copy";document.body.classList.add("aud-drag");}
+  function onDE(){_drag=null;document.body.classList.remove("aud-drag");}
+  function onDO_ycol(e,yco){e.preventDefault();e.currentTarget.style.background=yco.bg;}
+  function onDL_ycol(e){if(!e.currentTarget.contains(e.relatedTarget))e.currentTarget.style.background="";}
+  function onDrp_ycol(e,y){e.preventDefault();e.currentTarget.style.background="";if(_drag?.type==="proc")addToYr(y,_drag.id);_drag=null;}
+  function onDO_dcol(e,bg){e.preventDefault();e.currentTarget.style.background=bg;}
+  function onDL_dcol(e){if(!e.currentTarget.contains(e.relatedTarget))e.currentTarget.style.background="";}
+  function onDrp_dcol(e,day){
+    e.preventDefault();e.currentTarget.style.background="";
+    if(_drag?.type==="planProc"){
+      const pr=getPr(_drag.id,kase.procs);const st=lastET(day.slots);
+      addSlot(yr,curPlan.id,day.id,{st,et:addM(st,120),unit:pr.name,prId:_drag.id,aIds:[],ctrls:[...pr.ctrls],sp:null});
+    }
+    _drag=null;
+  }
+  function onDO_slot(e){e.preventDefault();e.dataTransfer.dropEffect="copy";e.currentTarget.classList.add("dov");}
+  function onDL_slot(e){if(!e.currentTarget.contains(e.relatedTarget))e.currentTarget.classList.remove("dov");}
+  function onDrp_slot(e,day,slotId){
+    e.preventDefault();e.stopPropagation();
+    e.currentTarget.classList.remove("dov");
+    document.body.classList.remove("aud-drag");
+    if(_drag?.type==="aud")addAudToSlot(yr,curPlan.id,day.id,slotId,_drag.id);
+    _drag=null;
+  }
+
+  // ── DASHBOARD ─────────────────────────────────────────────────────────────
+  function Dash(){
+    const tP=cases.reduce((a,c)=>a+Object.values(c.years).reduce((b,y)=>b+y.plans.length,0),0);
+    const tD=cases.reduce((a,c)=>a+Object.values(c.years).reduce((b,y)=>b+y.plans.reduce((d,p)=>d+p.days.length,0),0),0);
+    return <div className="content">
+      <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-end",marginBottom:22}}>
+        <div>
+          <div style={{fontSize:10,fontWeight:700,color:"var(--txt3)",letterSpacing:".14em",textTransform:"uppercase",marginBottom:5}}>ISO 27001:2022 稽核排程管理系統</div>
+          <h1 style={{fontSize:28,fontWeight:700,letterSpacing:"-.6px"}}>案件管理</h1>
+        </div>
+      </div>
+      <div style={{display:"grid",gridTemplateColumns:"repeat(4,1fr)",gap:10,marginBottom:26}}>
+        {[{l:"案件",v:cases.length,c:"#2563EB",ic:"ti-building"},
+          {l:"自訂流程",v:cases.reduce((a,c)=>a+c.procs.length,0),c:"#7C3AED",ic:"ti-sitemap"},
+          {l:"稽核計畫",v:tP,c:"#059669",ic:"ti-calendar-event"},
+          {l:"稽核天數",v:tD,c:"#D97706",ic:"ti-sun"}].map(s=>
+          <div key={s.l} className="stat">
+            <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start"}}>
+              <div><div style={{fontSize:30,fontWeight:700,color:s.c,fontFamily:"'JetBrains Mono',monospace",lineHeight:1}}>{s.v}</div><div style={{fontSize:12,color:"var(--txt3)",marginTop:5}}>{s.l}</div></div>
+              <div style={{width:38,height:38,borderRadius:9,background:s.c+"18",display:"flex",alignItems:"center",justifyContent:"center"}}><i className={`ti ${s.ic}`} style={{fontSize:19,color:s.c}}/></div>
+            </div>
+          </div>
+        )}
+      </div>
+      {cases.length===0?<div className="empty"><i className="ti ti-clipboard-list"/><h3>尚無案件</h3></div>:cases.map(c=>{
+        const yrs=Object.keys(c.years).map(Number).sort();
+        const lead=c.auds.find(a=>a.role==="lead");
+        const mems=c.auds.filter(a=>a.role==="member");
+        return <div key={c.id} className="card">
+          <div style={{display:"flex",gap:14,alignItems:"flex-start"}}>
+            <div style={{width:44,height:44,borderRadius:11,background:"var(--acc-bg)",display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0}}>
+              <i className="ti ti-building-skyscraper" style={{fontSize:21,color:"var(--acc)"}}/>
+            </div>
+            <div style={{flex:1,minWidth:0}}>
+              <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:4,flexWrap:"wrap"}}>
+                <span style={{fontWeight:700,fontSize:16}}>{c.name}</span>
+                <span style={{fontSize:11,fontWeight:600,padding:"2px 8px",borderRadius:20,background:"#EEF2FF",color:"#4F46E5",border:"1px solid #C7D2FE"}}>{c.std}</span>
+              </div>
+              <div style={{fontSize:12,color:"var(--txt2)",marginBottom:10}}>
+                {c.industry&&c.industry+" · "}領隊：{lead?.name||"—"} · 成員：{mems.map(a=>a.name).join("、")||"未設定"}
+              </div>
+              <div style={{display:"flex",gap:6,flexWrap:"wrap"}}>
+                {yrs.map((y,i)=>{const yco=YC[i]||YC[2];const yd=c.years[y];return(
+                  <div key={y} style={{background:yco.bg,border:`1px solid ${yco.bd}`,borderRadius:6,padding:"4px 10px",fontSize:12}}>
+                    <span style={{fontFamily:"'JetBrains Mono',monospace",fontWeight:700,color:yco.c}}>{y}</span>
+                    <span style={{color:"var(--txt2)",marginLeft:5}}>{PRESETS.length+yd.sched.length} 流程</span>
+                    {yd.plans.length>0&&<span style={{color:"var(--txt3)",marginLeft:4}}>· {yd.plans.length} 計畫</span>}
+                  </div>
+                );})}
+              </div>
+            </div>
+            <div style={{display:"flex",gap:6,flexShrink:0}}>
+              <button className="btn btn-p btn-sm" onClick={()=>{setCid(c.id);setView("planning");}}>
+                <i className="ti ti-layout-columns"/> 開啟規劃
+              </button>
+              <button className="btn btn-g btn-sm" style={{color:"var(--red)"}} onClick={()=>setConf({msg:`確認刪除「${c.name}」？`,ok:()=>delCase(c.id)})}>
+                <i className="ti ti-trash"/>
+              </button>
+            </div>
+          </div>
+        </div>;
+      })}
+    </div>;
+  }
+
+  // ── PLANNING VIEW ─────────────────────────────────────────────────────────
+  function Planning(){
+    if(!kase)return null;
+    return <div className="plan-main">
+      <div className="lib">
+        <div className="lib-hd">
+          <div style={{fontSize:9,fontWeight:700,color:"var(--txt3)",textTransform:"uppercase",letterSpacing:".12em",marginBottom:8}}>自訂稽核流程庫</div>
+          <button className="btn btn-p btn-sm" style={{width:"100%",justifyContent:"center"}} onClick={()=>{setForm({color:PCOLS[kase.procs.length%PCOLS.length],ctrls:[]});setModal("editProc");}}>
+            <i className="ti ti-plus"/> 新增自訂流程
+          </button>
+          <div style={{fontSize:11,color:"var(--txt3)",marginTop:8,display:"flex",alignItems:"center",gap:4}}>
+            <i className="ti ti-drag-drop" style={{fontSize:13}}/> 拖拉至年度欄位
+          </div>
+        </div>
+        <div className="lib-bd">
+          {kase.procs.length===0
+            ?<div style={{textAlign:"center",padding:"30px 0",color:"var(--txt3)",fontSize:12,lineHeight:1.9}}>
+              <i className="ti ti-sitemap" style={{fontSize:28,display:"block",marginBottom:6,opacity:.4}}/>
+              點擊上方新增流程
+            </div>
+            :kase.procs.map(p=><div key={p.id} className="proc-lib"
+              draggable onDragStart={e=>onDS_proc(e,p.id)} onDragEnd={onDE}>
+              <div style={{display:"flex",alignItems:"center",gap:7,marginBottom:4}}>
+                <div style={{width:8,height:8,borderRadius:"50%",background:p.color,flexShrink:0}}/>
+                <span style={{fontWeight:600,fontSize:13,flex:1}}>{p.name}</span>
+                <button className="btn btn-g btn-xs" style={{padding:"1px 4px"}} onClick={e=>{e.stopPropagation();setForm({...p,ctrls:[...p.ctrls]});setModal("editProc");}}>
+                  <i className="ti ti-edit"/>
+                </button>
+                <button className="rm" onClick={e=>{e.stopPropagation();setConf({msg:`刪除「${p.name}」？`,ok:()=>delProc(p.id)});}}>×</button>
+              </div>
+              <div style={{display:"flex",flexWrap:"wrap",gap:2}}>
+                {p.ctrls.slice(0,5).map(id=><CTag key={id} id={id}/>)}
+                {p.ctrls.length>5&&<span style={{fontSize:10,color:"var(--txt3)"}}>+{p.ctrls.length-5}</span>}
+              </div>
+            </div>)
+          }
+        </div>
+      </div>
+      <div className="col3">
+        {years.map((y,i)=>{
+          const yd=kase.years[y],yco=YC[i]||YC[2];
+          const custProcs=(yd.sched||[]).map(id=>kase.procs.find(p=>p.id===id)).filter(Boolean);
+          return <div key={y} className="ycol"
+            onDragOver={e=>onDO_ycol(e,yco)} onDragLeave={onDL_ycol} onDrop={e=>onDrp_ycol(e,y)}>
+            <div className="ycol-hd">
+              <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start",marginBottom:6}}>
+                <div>
+                  <div style={{fontSize:9,fontWeight:700,textTransform:"uppercase",letterSpacing:".12em",color:yco.c,marginBottom:2}}>{yco.lbl}</div>
+                  <div style={{fontSize:26,fontWeight:700,fontFamily:"'JetBrains Mono',monospace",letterSpacing:"-1px",lineHeight:1}}>{y}</div>
+                </div>
+                <div style={{textAlign:"right"}}>
+                  <div style={{fontSize:22,fontWeight:700,color:yco.c,fontFamily:"'JetBrains Mono',monospace",lineHeight:1}}>{PRESETS.length+custProcs.length}</div>
+                  <div style={{fontSize:9,color:"var(--txt3)"}}>個流程</div>
+                </div>
+              </div>
+              <div className="dz" id={`dz-${y}`}>← 拖拉自訂流程至此</div>
+              <button className="btn btn-sm" style={{width:"100%",marginTop:6,color:yco.c,borderColor:yco.bd,background:yco.bg,justifyContent:"center"}}
+                onClick={()=>{setYr(y);setPid(null);setView("yearplan");}}>
+                <i className="ti ti-calendar-event"/> 展開稽核計畫
+                {yd.plans.length>0&&<span style={{marginLeft:4,background:yco.c,color:"#fff",padding:"0 5px",borderRadius:10,fontSize:10}}>{yd.plans.length}</span>}
+              </button>
+            </div>
+            <div className="ycol-bd">
+              <div className="sh">預設流程（5）</div>
+              {PRESETS.map(p=><div key={p.id} className="proc-yr preset">
+                <div style={{display:"flex",alignItems:"center",gap:6}}>
+                  <div style={{width:6,height:6,borderRadius:"50%",background:p.color,flexShrink:0}}/>
+                  <span style={{fontWeight:600,fontSize:12,flex:1,color:"var(--txt2)"}}>{p.name}</span>
+                  <span style={{fontSize:9,color:"var(--txt3)",fontFamily:"'JetBrains Mono',monospace"}}>{p.ctrls.length}</span>
+                </div>
+              </div>)}
+              {custProcs.length>0&&<>
+                <div className="sh">自訂流程（{custProcs.length}）</div>
+                {custProcs.map((p,pi)=><div key={p.id} className="proc-yr custom">
+                  <div style={{display:"flex",alignItems:"flex-start",gap:6}}>
+                    <div style={{width:6,height:6,borderRadius:"50%",background:p.color,marginTop:4,flexShrink:0}}/>
+                    <div style={{flex:1,minWidth:0}}>
+                      <div style={{fontWeight:600,fontSize:12,marginBottom:3}}>{p.name}</div>
+                      <div style={{display:"flex",flexWrap:"wrap",gap:2}}>
+                        {p.ctrls.slice(0,4).map(id=><CTag key={id} id={id}/>)}
+                        {p.ctrls.length>4&&<span style={{fontSize:9,color:"var(--txt3)"}}>+{p.ctrls.length-4}</span>}
+                      </div>
+                    </div>
+                    <div style={{display:"flex",flexDirection:"column",gap:2,flexShrink:0}}>
+                      <button className="btn btn-g btn-xs" style={{padding:"1px 4px"}} disabled={pi===0} onClick={()=>moveInYr(y,p.id,"u")}><i className="ti ti-chevron-up"/></button>
+                      <button className="btn btn-g btn-xs" style={{padding:"1px 4px"}} disabled={pi===custProcs.length-1} onClick={()=>moveInYr(y,p.id,"d")}><i className="ti ti-chevron-down"/></button>
+                      <button className="rm" onClick={()=>rmFromYr(y,p.id)}>×</button>
+                    </div>
+                  </div>
+                </div>)}
+              </>}
+            </div>
+          </div>;
+        })}
+      </div>
+    </div>;
+  }
+
+  // ── YEAR PLAN VIEW ────────────────────────────────────────────────────────
+  function YearPlan(){
+    if(!kase||yr===null)return null;
+    const lead=kase.auds.find(a=>a.role==="lead");
+    const mems=kase.auds.filter(a=>a.role==="member");
+
+    function SlotCard({slot,day}){
+      const pr=slot.prId?getPr(slot.prId,kase.procs):null;
+      const lc=slot.sp==="opening"?"#10B981":slot.sp==="closing"?"#6B7280":pr?.color||"#C8C5BC";
+      return <div
+        className={`slot${slot.sp===" opening"?"":""} ${slot.sp==="opening"?"opening":slot.sp==="closing"?"closing":""}`}
+        style={{borderLeftColor:lc}}
+        onDragOver={onDO_slot}
+        onDragLeave={onDL_slot}
+        onDrop={e=>onDrp_slot(e,day,slot.id)}>
+        <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start",marginBottom:2}}>
+          <div className="stime">{slot.st} — {slot.et}</div>
+          <div style={{display:"flex",gap:2}}>
+            <button className="btn btn-g btn-xs" style={{padding:"1px 3px"}} onClick={()=>{setForm({...slot,_did:day.id});setModal("editSlot");}}>
+              <i className="ti ti-edit"/>
+            </button>
+            {!slot.sp&&<button className="btn btn-g btn-xs" style={{padding:"1px 3px",color:"var(--red)"}} onClick={()=>delSlot(yr,curPlan.id,day.id,slot.id)}>
+              <i className="ti ti-x"/>
+            </button>}
+          </div>
+        </div>
+        <div className="sname">{slot.unit||"（未命名）"}</div>
+        {slot.ctrls?.length>0&&<div style={{display:"flex",flexWrap:"wrap",gap:2,marginBottom:4}}>
+          {slot.ctrls.slice(0,3).map(id=><CTag key={id} id={id}/>)}
+          {slot.ctrls.length>3&&<span style={{fontSize:9,color:"var(--txt3)"}}>+{slot.ctrls.length-3}</span>}
+        </div>}
+        <div style={{display:"flex",alignItems:"center",justifyContent:"space-between"}}>
+          <div style={{display:"flex",alignItems:"center"}}>
+            {(slot.aIds||[]).map((aid,ai)=>{
+              const a=kase.auds.find(x=>x.id===aid);
+              const idx=kase.auds.findIndex(x=>x.id===aid);
+              return a?<Av key={aid} aud={a} idx={idx} sz={18}/>:null;
+            })}
+            {!(slot.aIds?.length)&&<span style={{fontSize:10,color:"var(--txt3)",fontStyle:"italic"}}>← 拖拉稽核員至此</span>}
+          </div>
+          {slot.aIds?.length>0&&<span style={{fontSize:10,color:"var(--txt3)"}}>{slot.aIds.length}人</span>}
+        </div>
+      </div>;
+    }
+
+    function DayCol({day,di}){
+      const totM=day.slots.reduce((a,s)=>{
+        const[sh,sm]=s.st.split(":").map(Number),[eh,em]=s.et.split(":").map(Number);
+        return a+(eh*60+em)-(sh*60+sm);
+      },0);
+      return <div className="dcol"
+        onDragOver={e=>onDO_dcol(e,yc.bg)} onDragLeave={onDL_dcol} onDrop={e=>onDrp_dcol(e,day)}>
+        <div className="dcol-hd">
+          <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:3}}>
+            <div style={{background:yc.bg,border:`1px solid ${yc.bd}`,color:yc.c,padding:"2px 8px",borderRadius:5,fontFamily:"'JetBrains Mono',monospace",fontWeight:700,fontSize:12}}>Day {di+1}</div>
+            <button className="btn btn-g btn-xs" style={{padding:"1px 4px",color:"var(--red)"}} onClick={()=>setConf({msg:`刪除「${day.lbl}」？`,ok:()=>delDay(yr,curPlan.id,day.id)})}>
+              <i className="ti ti-trash"/>
+            </button>
+          </div>
+          <div style={{fontWeight:600,fontSize:13,marginBottom:1}}>{day.lbl}</div>
+          <div style={{fontSize:11,color:"var(--txt2)"}}>{day.date} · {Math.floor(totM/60)}h{totM%60?` ${totM%60}m`:""}</div>
+        </div>
+        <div className="dcol-bd">
+          {day.slots.length===0
+            ?<div style={{textAlign:"center",padding:"24px 0",color:"var(--txt3)",fontSize:12,lineHeight:1.9}}>
+              <i className="ti ti-drag-drop" style={{fontSize:22,display:"block",marginBottom:5,opacity:.4}}/>
+              從左側拖拉流程
+            </div>
+            :day.slots.map(s=><SlotCard key={s.id} slot={s} day={day}/>)
+          }
+        </div>
+        <div className="dcol-ft">
+          <button className="btn btn-g btn-sm" style={{width:"100%",justifyContent:"center",fontSize:11}} onClick={()=>{
+            const st=lastET(day.slots);
+            setForm({st,et:addM(st,120),unit:"",prId:"",aIds:[],ctrls:[],sp:null,_did:day.id});
+            setModal("editSlot");
+          }}><i className="ti ti-plus"/> 新增時段</button>
+        </div>
+      </div>;
+    }
+
+    return <div className="yp">
+      {/* Left panel */}
+      <div className="yp-l">
+        <div className="yp-lu">
+          <div className="yp-lh">
+            <div style={{fontSize:9,fontWeight:700,color:"var(--txt3)",textTransform:"uppercase",letterSpacing:".12em",marginBottom:1}}>稽核流程</div>
+            <div style={{fontSize:11,color:"var(--txt3)",display:"flex",alignItems:"center",gap:3}}><i className="ti ti-drag-drop" style={{fontSize:12}}/> 拖拉至稽核日</div>
+          </div>
+          <div className="yp-lb">
+            <div className="sh">預設流程</div>
+            {PRESETS.map(p=><div key={p.id} className="pi"
+              draggable onDragStart={e=>onDS_planProc(e,p.id)} onDragEnd={onDE}>
+              <div style={{display:"flex",alignItems:"center",gap:6,marginBottom:3}}>
+                <div style={{width:7,height:7,borderRadius:"50%",background:p.color,flexShrink:0}}/>
+                <span style={{fontWeight:600,fontSize:12,flex:1,lineHeight:1.3}}>{p.name}</span>
+              </div>
+              <div style={{display:"flex",flexWrap:"wrap",gap:2}}>
+                {p.ctrls.slice(0,3).map(id=><CTag key={id} id={id}/>)}
+                {p.ctrls.length>3&&<span style={{fontSize:9,color:"var(--txt3)"}}>+{p.ctrls.length-3}</span>}
+              </div>
+            </div>)}
+            {yearProcs.filter(p=>!p.id.startsWith("pre-")).length>0&&<>
+              <div className="sh">本年自訂流程</div>
+              {yearProcs.filter(p=>!p.id.startsWith("pre-")).map(p=><div key={p.id} className="pi"
+                draggable onDragStart={e=>onDS_planProc(e,p.id)} onDragEnd={onDE}>
+                <div style={{display:"flex",alignItems:"center",gap:6,marginBottom:3}}>
+                  <div style={{width:7,height:7,borderRadius:"50%",background:p.color,flexShrink:0}}/>
+                  <span style={{fontWeight:600,fontSize:12,flex:1,lineHeight:1.3}}>{p.name}</span>
+                </div>
+                <div style={{display:"flex",flexWrap:"wrap",gap:2}}>
+                  {p.ctrls.slice(0,3).map(id=><CTag key={id} id={id}/>)}
+                  {p.ctrls.length>3&&<span style={{fontSize:9,color:"var(--txt3)"}}>+{p.ctrls.length-3}</span>}
+                </div>
+              </div>)}
+            </>}
+          </div>
+        </div>
+        <div className="yp-ll">
+          <div className="yp-lh">
+            <div style={{fontSize:9,fontWeight:700,color:"var(--txt3)",textTransform:"uppercase",letterSpacing:".12em",marginBottom:1}}>稽核團隊</div>
+            <div style={{fontSize:11,color:"var(--txt3)",display:"flex",alignItems:"center",gap:3}}><i className="ti ti-drag-drop" style={{fontSize:12}}/> 拖拉指派至時段</div>
+          </div>
+          <div className="yp-lb">
+            {lead&&<>
+              <div className="sh">稽核領隊</div>
+              <div className="ai" draggable onDragStart={e=>onDS_aud(e,lead.id)} onDragEnd={onDE}>
+                <Av aud={lead} idx={0} sz={28}/>
+                <div><div style={{fontWeight:600,fontSize:13}}>{lead.name}</div><div style={{fontSize:10,color:"var(--txt3)"}}>稽核領隊</div></div>
+              </div>
+            </>}
+            {mems.length>0&&<>
+              <div className="sh">稽核成員</div>
+              {mems.map((a,mi)=><div key={a.id} className="ai" draggable onDragStart={e=>onDS_aud(e,a.id)} onDragEnd={onDE}>
+                <Av aud={a} idx={mi+1} sz={28}/>
+                <div><div style={{fontWeight:600,fontSize:13}}>{a.name}</div><div style={{fontSize:10,color:"var(--txt3)"}}>稽核成員</div></div>
+              </div>)}
+            </>}
+          </div>
+        </div>
+      </div>
+      {/* Right panel */}
+      <div className="yp-r">
+        {!curPlan
+          ?<div style={{flex:1,display:"flex",alignItems:"center",justifyContent:"center"}}>
+            <div className="empty"><i className="ti ti-calendar"/><h3>尚無稽核計畫</h3><p>點擊右上角「新增計畫」</p></div>
+          </div>
+          :<>
+            <div className="yp-rh">
+              <div>
+                <h2 style={{fontSize:18,fontWeight:700,letterSpacing:"-.3px"}}>{curPlan.name}</h2>
+                <p style={{fontSize:12,color:"var(--txt2)",marginTop:2}}>
+                  {curPlan.days.length} 天 · {curPlan.days.reduce((a,d)=>a+d.slots.length,0)} 時段
+                  {curPlan.days.length>0&&` · ${curPlan.days[0].date} — ${curPlan.days[curPlan.days.length-1].date}`}
+                </p>
+              </div>
+              <div style={{display:"flex",gap:6,flexWrap:"wrap"}}>
+                {plans.length>1&&<select className="inp" style={{width:"auto",padding:"4px 8px",fontSize:12,height:30}} value={curPlan.id} onChange={e=>setPid(e.target.value)}>
+                  {plans.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}
+                </select>}
+                <button className="btn btn-sm" style={{color:yc.c,borderColor:yc.bd,background:yc.bg}} onClick={()=>{
+                  const last=curPlan.days[curPlan.days.length-1];
+                  const nd=last?(()=>{const d=new Date(last.date);d.setDate(d.getDate()+1);return d.toISOString().slice(0,10);})():`${yr}-01-01`;
+                  setForm({date:nd,lbl:`Day ${curPlan.days.length+1}`});setModal("addDay");
+                }}><i className="ti ti-calendar-plus"/> 新增稽核日</button>
+                <button className="btn btn-sm" onClick={()=>window.print()}><i className="ti ti-printer"/> 列印</button>
+                <button className="btn btn-d btn-sm" onClick={()=>setConf({msg:`刪除「${curPlan.name}」？`,ok:()=>{delPlan(yr,curPlan.id);setPid(null);}})}>
+                  <i className="ti ti-trash"/>
+                </button>
+              </div>
+            </div>
+            <div className="dgrid">
+              {curPlan.days.length===0
+                ?<div style={{flex:1,display:"flex",alignItems:"center",justifyContent:"center"}}>
+                  <div className="empty"><i className="ti ti-calendar-plus"/><h3>尚無稽核日</h3><p>點擊「新增稽核日」</p></div>
+                </div>
+                :curPlan.days.map((d,di)=><DayCol key={d.id} day={d} di={di}/>)
+              }
+              <div className="dadd">
+                <button className="btn btn-g btn-sm" style={{flexDirection:"column",height:"auto",padding:"14px 10px",fontSize:11,gap:5,color:"var(--txt3)",border:"1px dashed var(--bdr2)",borderRadius:8}} onClick={()=>{
+                  const last=curPlan.days[curPlan.days.length-1];
+                  const nd=last?(()=>{const d=new Date(last.date);d.setDate(d.getDate()+1);return d.toISOString().slice(0,10);})():`${yr}-01-01`;
+                  setForm({date:nd,lbl:`Day ${curPlan.days.length+1}`});setModal("addDay");
+                }}>
+                  <i className="ti ti-plus" style={{fontSize:20}}/>新增<br/>稽核日
+                </button>
+              </div>
+            </div>
+          </>
+        }
+      </div>
+    </div>;
+  }
+
+  // ── MODALS ────────────────────────────────────────────────────────────────
+  function Modals(){
+    if(!modal&&!conf)return null;
+
+    if(conf)return <div className="ov" onClick={()=>setConf(null)}>
+      <div className="modal" style={{width:400}} onClick={e=>e.stopPropagation()}>
+        <div style={{display:"flex",gap:14,alignItems:"flex-start"}}>
+          <div style={{width:38,height:38,borderRadius:9,background:"var(--red-bg)",display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0}}>
+            <i className="ti ti-alert-triangle" style={{fontSize:19,color:"var(--red)"}}/>
+          </div>
+          <div style={{flex:1}}>
+            <h3 style={{fontSize:16,fontWeight:700,marginBottom:6}}>確認刪除</h3>
+            <p style={{fontSize:13,color:"var(--txt2)",marginBottom:18,lineHeight:1.6}}>{conf.msg}</p>
+            <div style={{display:"flex",gap:8}}>
+              <button className="btn btn-sm" onClick={()=>setConf(null)}>取消</button>
+              <button className="btn btn-d btn-sm" onClick={()=>{conf.ok();setConf(null);}}>確認刪除</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>;
+
+    let body=null;
+
+    if(modal==="addCase"){body=<>
+      <h2 style={{fontSize:20,fontWeight:700,marginBottom:20}}>新增稽核案件</h2>
+      <div className="frow"><label className="lbl">客戶 / 公司全名 *</label><input className="inp" placeholder="公司名稱" value={form.name||""} onChange={SF("name")} autoFocus/></div>
+      <div className="f2">
+        <div><label className="lbl">簡稱</label><input className="inp" placeholder="ABC" value={form.short||""} onChange={SF("short")}/></div>
+        <div><label className="lbl">產業別</label><input className="inp" placeholder="資訊服務" value={form.industry||""} onChange={SF("industry")}/></div>
+      </div>
+      <div className="f2">
+        <div><label className="lbl">查核標準</label>
+          <select className="inp" value={form.std||"ISO 27001:2022"} onChange={SF("std")}>
+            <option>ISO 27001:2022</option><option>ISO 27001:2013</option><option>ISO 22301:2019</option>
+          </select>
+        </div>
+        <div><label className="lbl">起始年度</label>
+          <select className="inp" value={form.sy||2025} onChange={e=>setForm(p=>({...p,sy:parseInt(e.target.value)}))}>
+            {[2024,2025,2026,2027,2028].map(y=><option key={y}>{y}</option>)}
+          </select>
+        </div>
+      </div>
+      <div className="frow"><label className="lbl">稽核領隊</label><input className="inp" placeholder="王大明" value={form.lead||""} onChange={SF("lead")}/></div>
+      <div className="frow"><label className="lbl">稽核成員（逗號分隔，最多 2 位）</label><input className="inp" placeholder="李小華, 陳志強" value={form.members||""} onChange={SF("members")}/></div>
+      <p className="faint" style={{marginBottom:20}}>將自動建立 {form.sy||2025}、{(form.sy||2025)+1}、{(form.sy||2025)+2} 三年架構與 5 個預設流程</p>
+      <div style={{display:"flex",gap:8,justifyContent:"flex-end"}}>
+        <button className="btn btn-sm" onClick={closeM}>取消</button>
+        <button className="btn btn-p btn-sm" onClick={()=>{if(!form.name)return;addCase(form);closeM();}}><i className="ti ti-check"/> 建立案件</button>
+      </div>
+    </>;}
+
+    else if(modal==="editProc"){
+      const isNew=!form.id;
+      const sel=form.ctrls||[];
+      const tog=id=>setForm(p=>({...p,ctrls:p.ctrls.includes(id)?p.ctrls.filter(x=>x!==id):[...p.ctrls,id]}));
+      const [showMain,setShowMain]=useState(false);
+      const ASECTS=["A5","A6","A7","A8"];
+      const secLbl={A5:"A.5",A6:"A.6",A7:"A.7",A8:"A.8"};
+      const secCol={A5:"#4F46E5",A6:"#059669",A7:"#B45309",A8:"#BE185D",main:"#475569"};
+      body=<>
+        <h2 style={{fontSize:20,fontWeight:700,marginBottom:18}}>{isNew?"新增自訂流程":"編輯流程"}</h2>
+        <div className="f2">
+          <div><label className="lbl">流程名稱 *</label><input className="inp" placeholder="存取管理" value={form.name||""} onChange={SF("name")} autoFocus/></div>
+          <div><label className="lbl">顏色</label>
+            <div style={{display:"flex",gap:5,marginTop:3,flexWrap:"wrap"}}>
+              {PCOLS.map(c=><div key={c} onClick={()=>setForm(p=>({...p,color:c}))} style={{width:26,height:26,borderRadius:"50%",background:c,cursor:"pointer",border:`3px solid ${form.color===c?"var(--txt)":"transparent"}`}}/>)}
+            </div>
+          </div>
+        </div>
+        <div className="frow">
+          <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:8}}>
+            <label className="lbl" style={{margin:0}}>選擇查核條文 <span className="faint">（{sel.length} 項已選）</span></label>
+            <button className="btn btn-g btn-xs" onClick={()=>setShowMain(v=>!v)}>{showMain?"隱藏主條文 4~10":"顯示主條文 4~10"}</button>
+          </div>
+          <div style={{background:"var(--bg)",border:"1px solid var(--bdr)",borderRadius:8,padding:12,maxHeight:280,overflowY:"auto"}}>
+            {showMain&&<div style={{marginBottom:10}}>
+              <div style={{fontSize:9,fontWeight:700,color:secCol.main,textTransform:"uppercase",letterSpacing:".1em",marginBottom:5}}>主條文 4~10</div>
+              <div>{CL.filter(c=>!c.s.startsWith("A")).map(c=>{const s=sel.includes(c.id);return(
+                <span key={c.id} className="ctrl-pill" style={{background:s?"#47556918":"var(--surf)",borderColor:s?"#475569":"var(--bdr2)",color:s?"#475569":"var(--txt3)"}} onClick={()=>tog(c.id)}>
+                  {s&&"✓ "}{c.id}
+                </span>
+              );})}</div>
+            </div>}
+            {ASECTS.map(sect=>{const col=secCol[sect]||"#888";return(
+              <div key={sect} style={{marginBottom:10}}>
+                <div style={{fontSize:9,fontWeight:700,color:col,textTransform:"uppercase",letterSpacing:".1em",marginBottom:5}}>{secLbl[sect]}</div>
+                <div>{CL.filter(c=>c.s===sect).map(c=>{const s=sel.includes(c.id);return(
+                  <span key={c.id} className="ctrl-pill" style={{background:s?col+"18":"var(--surf)",borderColor:s?col:"var(--bdr2)",color:s?col:"var(--txt3)"}} onClick={()=>tog(c.id)}>
+                    {s&&"✓ "}{c.id}
+                  </span>
+                );})}</div>
+              </div>
+            );})}
+          </div>
+        </div>
+        <div style={{display:"flex",gap:8,justifyContent:"flex-end"}}>
+          <button className="btn btn-sm" onClick={closeM}>取消</button>
+          <button className="btn btn-p btn-sm" onClick={()=>{if(!form.name)return;isNew?addProc(form):editProc(form.id,form);closeM();}}><i className="ti ti-check"/> {isNew?"建立流程":"儲存"}</button>
+        </div>
+      </>;
+    }
+
+    else if(modal==="addPlan"){body=<>
+      <h2 style={{fontSize:20,fontWeight:700,marginBottom:18}}>新增稽核計畫</h2>
+      <div className="frow"><label className="lbl">計畫名稱</label><input className="inp" placeholder={`${yr}年度認證稽核`} value={form.name||""} onChange={SF("name")} autoFocus/></div>
+      <div style={{display:"flex",gap:8,justifyContent:"flex-end"}}>
+        <button className="btn btn-sm" onClick={closeM}>取消</button>
+        <button className="btn btn-p btn-sm" onClick={()=>{addPlan(yr,form.name||`${yr}年度稽核`);closeM();}}><i className="ti ti-check"/> 建立</button>
+      </div>
+    </>;}
+
+    else if(modal==="addDay"){body=<>
+      <h2 style={{fontSize:20,fontWeight:700,marginBottom:18}}>新增稽核日</h2>
+      <div className="f2">
+        <div><label className="lbl">日期 *</label><input className="inp" type="date" value={form.date||""} onChange={SF("date")} autoFocus/></div>
+        <div><label className="lbl">標籤</label><input className="inp" placeholder="Day 2 · 技術審查" value={form.lbl||""} onChange={SF("lbl")}/></div>
+      </div>
+      <p className="faint" style={{marginBottom:16}}>閉幕會議自動移至最後一天；第一天固定以開幕會議起始</p>
+      <div style={{display:"flex",gap:8,justifyContent:"flex-end"}}>
+        <button className="btn btn-sm" onClick={closeM}>取消</button>
+        <button className="btn btn-p btn-sm" onClick={()=>{if(!form.date)return;addDay(yr,curPlan.id,{date:form.date,lbl:form.lbl||`Day ${curPlan.days.length+1}`});closeM();}}><i className="ti ti-check"/> 加入</button>
+      </div>
+    </>;}
+
+    else if(modal==="editSlot"){
+      const selA=form.aIds||[];
+      const selC=form.ctrls||[];
+      const prInfo=form.prId?getPr(form.prId,kase.procs):null;
+      const avail=prInfo?.ctrls||[];
+      const tgA=id=>setForm(p=>({...p,aIds:p.aIds.includes(id)?p.aIds.filter(x=>x!==id):[...(p.aIds||[]),id]}));
+      const tgC=id=>setForm(p=>({...p,ctrls:p.ctrls.includes(id)?p.ctrls.filter(x=>x!==id):[...(p.ctrls||[]),id]}));
+      body=<>
+        <h2 style={{fontSize:20,fontWeight:700,marginBottom:18}}>{form.sp?"編輯特殊時段":"編輯查核時段"}</h2>
+        <div className="frow"><label className="lbl">名稱</label><input className="inp" value={form.unit||""} onChange={SF("unit")} placeholder="稽核單位、系統或流程名稱" autoFocus/></div>
+        <div className="f2">
+          <div><label className="lbl">開始時間</label><input className="inp" type="time" value={form.st||"09:00"} onChange={SF("st")}/></div>
+          <div><label className="lbl">結束時間</label><input className="inp" type="time" value={form.et||"12:00"} onChange={SF("et")}/></div>
+        </div>
+        {!form.sp&&<div className="frow"><label className="lbl">對應流程</label>
+          <select className="inp" value={form.prId||""} onChange={e=>{
+            const id=e.target.value;const pr=id?getPr(id,kase.procs):null;
+            setForm(prev=>({...prev,prId:id,ctrls:pr?[...pr.ctrls]:[]}));
+          }}>
+            <option value="">（無 / 自訂）</option>
+            {PRESETS.map(p=><option key={p.id} value={p.id}>{p.name}（預設）</option>)}
+            {kase.procs.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}
+          </select>
+        </div>}
+        <div className="frow"><label className="lbl">指派稽核員</label>
+          <div style={{display:"flex",gap:6,flexWrap:"wrap",marginTop:5}}>
+            {kase.auds.map((a,ai)=>{const s=selA.includes(a.id);return(
+              <div key={a.id} onClick={()=>tgA(a.id)} style={{padding:"5px 12px",borderRadius:20,cursor:"pointer",fontSize:13,fontWeight:500,border:`1px solid ${s?"var(--acc-bd)":"var(--bdr2)"}`,background:s?"var(--acc-bg)":"transparent",color:s?"var(--acc)":"var(--txt2)",display:"flex",alignItems:"center",gap:6,transition:"all .1s"}}>
+                <Av aud={a} idx={ai} sz={16}/>{a.name}
+                <span style={{fontSize:10,opacity:.6}}>{a.role==="lead"?"領隊":"成員"}</span>
+              </div>
+            );})}
+          </div>
+        </div>
+        {avail.length>0&&<div className="frow">
+          <label className="lbl">查核條文 <span className="faint">（來自「{prInfo?.name}」，{selC.length}/{avail.length} 已選）</span></label>
+          <div style={{display:"flex",flexWrap:"wrap",gap:3,background:"var(--bg)",border:"1px solid var(--bdr)",borderRadius:8,padding:10,maxHeight:160,overflowY:"auto"}}>
+            {avail.map(id=>{const col=prInfo?.color||"#888";const s=selC.includes(id);return(
+              <span key={id} className="ctrl-pill" style={{background:s?col+"18":"var(--surf)",borderColor:s?col:"var(--bdr2)",color:s?col:"var(--txt3)"}} onClick={()=>tgC(id)}>
+                {s&&"✓ "}{id}
+              </span>
+            );})}
+          </div>
+        </div>}
+        <div style={{display:"flex",gap:8,justifyContent:"flex-end",marginTop:4}}>
+          <button className="btn btn-sm" onClick={closeM}>取消</button>
+          <button className="btn btn-p btn-sm" onClick={()=>{
+            const data={st:form.st||"09:00",et:form.et||"12:00",unit:form.unit||"",prId:form.prId||null,aIds:form.aIds||[],ctrls:form.ctrls||[],sp:form.sp||null};
+            if(form.id)editSlot(yr,curPlan.id,form._did,{...data,id:form.id});
+            else addSlot(yr,curPlan.id,form._did,data);
+            closeM();
+          }}><i className="ti ti-check"/> 儲存</button>
+        </div>
+      </>;
+    }
+
+    return <div className="ov" onClick={closeM}>
+      <div className="modal" onClick={e=>e.stopPropagation()}>
+        <button className="mcl" onClick={closeM}><i className="ti ti-x"/></button>
+        {body}
+      </div>
+    </div>;
+  }
+
+  // ── TOPBAR ────────────────────────────────────────────────────────────────
+  const crumbs=[
+    {lbl:"案件管理",act:()=>{setView("dash");setCid(null);setYr(null);setPid(null);}},
+    kase&&{lbl:kase.short||kase.name,act:view==="yearplan"?()=>setView("planning"):null},
+    view==="yearplan"&&yr!==null&&{lbl:`${yr} 年度`,act:null},
+  ].filter(Boolean);
+
+  return <>
+    <div className="top">
+      <div style={{display:"flex",alignItems:"center",gap:8,marginRight:6}}>
+        <div style={{width:30,height:30,borderRadius:8,background:"var(--acc)",display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0}}>
+          <i className="ti ti-shield-check" style={{fontSize:16,color:"#fff"}}/>
+        </div>
+        <span style={{fontWeight:700,fontSize:14,letterSpacing:"-.3px"}}>AuditSched</span>
+        <span style={{fontSize:11,color:"var(--txt3)"}}>ISO 27001:2022</span>
+      </div>
+      <div style={{width:1,height:18,background:"var(--bdr)",margin:"0 4px"}}/>
+      {crumbs.map((b,i)=><Fragment key={i}>
+        {i>0&&<span style={{color:"var(--txt3)",fontSize:13}}>›</span>}
+        <button className="btn btn-g btn-sm" style={{color:i===crumbs.length-1?"var(--txt)":"var(--txt2)",fontWeight:i===crumbs.length-1?700:400,padding:"3px 8px"}}
+          onClick={b.act||undefined} disabled={!b.act&&i===crumbs.length-1}>
+          {b.lbl}
+        </button>
+      </Fragment>)}
+      <div style={{marginLeft:"auto",display:"flex",gap:6,alignItems:"center"}}>
+        <span style={{fontSize:11,color:"var(--txt3)"}}><i className="ti ti-device-floppy" style={{fontSize:12,verticalAlign:"middle",marginRight:3}}/>自動儲存</span>
+        <div style={{width:1,height:16,background:"var(--bdr)",margin:"0 2px"}}/>
+        <button className="btn btn-g btn-sm" onClick={exp}><i className="ti ti-download"/> 匯出</button>
+        <button className="btn btn-g btn-sm" onClick={()=>impRef.current?.click()}><i className="ti ti-upload"/> 匯入</button>
+        <input ref={impRef} type="file" accept=".json" style={{display:"none"}} onChange={imp}/>
+        <div style={{width:1,height:16,background:"var(--bdr)",margin:"0 2px"}}/>
+        {view==="dash"&&<button className="btn btn-p btn-sm" onClick={()=>{setForm({sy:new Date().getFullYear(),std:"ISO 27001:2022"});setModal("addCase");}}><i className="ti ti-plus"/> 新增案件</button>}
+        {view==="planning"&&kase&&<button className="btn btn-p btn-sm" onClick={()=>{setForm({color:PCOLS[kase.procs.length%PCOLS.length],ctrls:[]});setModal("editProc");}}><i className="ti ti-plus"/> 新增流程</button>}
+        {view==="yearplan"&&<button className="btn btn-p btn-sm" style={{color:yc.c,borderColor:yc.bd,background:yc.bg}} onClick={()=>{setForm({name:`${yr}年度稽核`});setModal("addPlan");}}><i className="ti ti-plus"/> 新增計畫</button>}
+      </div>
+    </div>
+    <div className="body">
+      {view==="dash"&&<Dash/>}
+      {view==="planning"&&<Planning/>}
+      {view==="yearplan"&&<YearPlan/>}
+    </div>
+    <Modals/>
+  </>;
+}
+
+ReactDOM.render(<App/>,document.getElementById("app"));
+</script>
+</body>
+</html>
